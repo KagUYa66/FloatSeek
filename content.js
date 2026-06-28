@@ -300,7 +300,7 @@ function addMsg(role, text) {
   return el;
 }
 
-function send() {
+async function send() {
   if (streaming) return;
   const text = $('bsk-inp').value.trim();
   if (!text) return;
@@ -313,22 +313,42 @@ function send() {
   let content = '';
   streaming = true;
 
-  const port = chrome.runtime.connect({ name: 'bsk' });
-  port.postMessage({ type: 'chat', apiKey, model: currentModel, messages: [...messages] });
-  port.onMessage.addListener(msg => {
-    if (msg.type === 'token') {
-      content += msg.token;
-      aEl.innerHTML = md2html(content) + '<span class="bsk-cur">▌</span>';
-      $('bsk-msgs').scrollTop = $('bsk-msgs').scrollHeight;
-    } else if (msg.type === 'done') {
-      aEl.innerHTML = md2html(content);
-      messages.push({ role: 'assistant', content });
-      streaming = false; port.disconnect();
-    } else if (msg.type === 'error') {
-      aEl.textContent = `⚠️ ${msg.error}`;
-      streaming = false; port.disconnect();
+  try {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+      body: JSON.stringify({ model: currentModel, messages: [...messages], stream: true })
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      aEl.textContent = `⚠️ ${err.error?.message || 'HTTP ' + res.status}`;
+      streaming = false; return;
     }
-  });
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split('\n');
+      buf = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        const data = line.slice(6).trim();
+        if (data === '[DONE]') { aEl.innerHTML = md2html(content); messages.push({ role: 'assistant', content }); streaming = false; return; }
+        try {
+          const token = JSON.parse(data).choices?.[0]?.delta?.content;
+          if (token) { content += token; aEl.innerHTML = md2html(content) + '<span class="bsk-cur">▌</span>'; $('bsk-msgs').scrollTop = $('bsk-msgs').scrollHeight; }
+        } catch {}
+      }
+    }
+    aEl.innerHTML = md2html(content);
+    messages.push({ role: 'assistant', content });
+  } catch (e) {
+    aEl.textContent = `⚠️ ${e.message}`;
+  }
+  streaming = false;
 }
 
 $('bsk-send').onclick = send;
