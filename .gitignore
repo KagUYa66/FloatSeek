@@ -1,0 +1,19 @@
+# API keys and tokens - never commit these
+deepseek_api_key.txt
+githubtoken.txt
+OCRSpaceapi.txt
+*.key
+*.pem
+*.token
+*.txt
+
+# Claude settings
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
