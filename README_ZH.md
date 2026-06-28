@@ -54,6 +54,10 @@
 - API Key 仅存储在本地 `chrome.storage.local` 中，只会发送到你配置的 API 端点。
 - OCR.Space 模式会将框选区域的图片上传至 ocr.space 服务器。敏感内容请使用 DOM 模式。
 
+## 为什么叫"FloatSeek"？
+
+仓库命名为 **FloatSeek** 是因为已有一个无关的 Python 浏览器自动化库叫 [browseek](https://www.browseek.com/)，为避免混淆，开源前改了名字。如果插件界面仍显示 *BrowSeek*，请在 `edge://extensions/` 重新加载扩展。
+
 ## 开源协议
 
 [MIT](LICENSE) — 可自由使用、修改、分发。

@@ -54,6 +54,10 @@ Click 📷, drag to select a region on the page:
 - Your API key is stored locally in `chrome.storage.local` — never transmitted except to the configured API endpoints.
 - OCR.Space mode sends the selected image region to ocr.space servers. Use DOM mode for sensitive content.
 
+## Why "FloatSeek"?
+
+This repository is named **FloatSeek** because an unrelated Python browser-automation library called [browseek](https://www.browseek.com/) already exists. To avoid confusion the project was renamed before open-sourcing. If the extension UI still shows *BrowSeek*, reload the extension at `edge://extensions/`.
+
 ## License
 
 [MIT](LICENSE)
